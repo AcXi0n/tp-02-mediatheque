@@ -51,3 +51,18 @@ jobs:
           java-version: '21'
       - name: Tests d'intégration (sans relancer les tests unitaires)
         run: ./mvnw -B verify -DskipUTs
+
+  securite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Analyse des dépendances (Trivy)
+        # Action tierce épinglée par SHA de commit (tag v0.36.0)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
