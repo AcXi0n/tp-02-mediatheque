@@ -64,18 +64,36 @@ Les tests étaient verts car ils vérifient uniquement qu'une pénalité à ét�
 
 | Règle | Cas | Type (nominal, limite, erreur) |
 |---|---|---|
-| | | |
+| R1 | Un document disponible ne peut pas être réservé | erreur |
+| R2 | Un document ne peut pas être réservé deux fois par le même adhérent | erreur |
+| R3 | 3 réservations maximum par adhérent, 1 pour un enfant | limite |
+| R4 | Une réservation acceptée est en attente et les réservations du même document sont servies par ordre d'ancienneté | nominal |
+| R5 | À la restitution du document, la réservation en attente la plus ancienne devient disponible | nominal |
+| R6 | Une réservation disponible a une date limite de retrait calculée à partir du retour, avec fermeture et report au mardi | limite |
+| R7 | Si aucune réservation n'est en attente, le document rendu revient dans les disponibilités | nominal |
+| R8 | À la date limite incluse, la réservation reste valide ; elle expire le lendemain | limite |
+| R9 | Lorsqu'une réservation expire, la suivante devient disponible et sa date limite est recalculée depuis l'expiration | nominal |
 
 **Comparaison avec les tests générés par l'IA**
-- Trouvés par l'IA, pas par moi :
-- Trouvés par moi, pas par l'IA :
-- Règles supposées par l'IA, absentes de la spécification :
+- Trouvés par l'IA, pas par moi : 11 tests couvrant les règles R1 à R9 ont été proposés dans `ServiceReservationTest`, notamment les refus R1/R2/R3, les deux quotas adulte/enfant, l'ordre FIFO de R4, le report au mardi de R6, l'expiration à J+1 de R8 et la mise à disposition de la réservation suivante de R9.
+- Trouvés par moi, pas par l'IA : 
+- Règles supposées par l'IA, absentes de la spécification : aucune. Les tests restent limités aux règles R1 à R9 ; les tests R8 utilisent uniquement les dates incluses/du lendemain explicitement prévues par la spécification.
 
 **Décisions validées par Nadia**
 
 | Question posée | Réponse de Nadia |
 |---|---|
 | | |
+
+**Mutants survivants**
+
+| Classe, ligne | Mutant | Tué par quel test, ou pourquoi il ne peut pas l'être |
+|---|---|---|
+| `ServiceReservation`, lambda ligne 51 | `BooleanTrueReturnValsMutator` : le filtre des réservations en cours remplace `statut != EXPIREE` par `true` | Ajouter un adhérent ayant une réservation déjà expirée puis une réservation en cours : le nombre de réservations en cours ne doit compter que cette dernière. Le mutant compte aussi l'expirée et peut dépasser le quota à tort. À exécuter dans `R3_un_adulte...` ou dans un test dédié. |
+| `ServiceReservation`, ligne du quota | `ConditionalsBoundaryMutator` : modifie la frontière du contrôle du nombre maximal de réservations | Utiliser exactement 3 réservations pour un adulte, puis tenter une quatrième : le refus doit être déclenché à partir du troisième retenu. Le test limite `R3_un_adulte_ne_peut_pas_depasser_trois_reservations` couvre cette frontière. |
+| `ServiceReservation`, lambda ligne 72 | `BooleanTrueReturnValsMutator` : le filtre remplace `statut == EN_ATTENTE` par `true` | Créer une première réservation disponible ou expirée sur le document, suivie d'une réservation en attente, puis appeler `documentRendu()`. Elle doit mettre à disposition uniquement la réservation en attente la plus ancienne. Le test doit vérifier que la disposition ne cible pas une réservation déjà disponible ou expirée. |
+| `ReservationRepositoryEnMemoire`, lambda ligne 23 | `BooleanTrueReturnValsMutator` : le filtre de `duDocument` laisse toutes les réservations passer | Créer deux réservations sur deux documents différents, puis vérifier que `duDocument(codeDocument)` ne contient que celle du document demandé. Le test FIFO R4 peut être complété avec un deuxième document pour tuer ce mutant. |
+| `Reservation`, ligne 37 | `NullReturnValsMutator` : `dateReservation()` retourne `null` | Mutant `NO_COVERAGE`, aucun test actuel ne vérifie directement l'accesseur. Ajouter un test qui construit une réservation à une date connue et vérifie `assertEquals(dateReservation, reservation.dateReservation())`. |
 
 ## MED-204 - Quality gate de mutation
 
