@@ -45,6 +45,12 @@ class CalculateurPenalitesTest {
     }
 
     @Test
+    void pas_de_penalite_exactement_a_la_fin_de_la_tolerance() {
+        assertEquals(new BigDecimal("0.00"),
+                calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(3)));
+    }
+
+    @Test
     void un_retard_au_dela_de_la_tolerance_est_facture() {
         BigDecimal montant = calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(6));
 
