@@ -46,14 +46,15 @@ Les tests étaient verts car ils vérifient uniquement qu'une pénalité à ét�
 
 | | Avant | Après |
 |---|---|---|
-| Couverture de lignes | | |
-| Score de mutation | | |
+| Couverture de lignes | 74 | 74 |
+| Score de mutation | 71 | 73 |
 
 **Mutants survivants**
 
 | Classe, ligne | Mutant | Tué par quel test, ou pourquoi il ne peut pas l'être |
 |---|---|---|
-| | | |
+| `EmpruntRepositoryEnMemoire`, lambda ligne 29 | `BooleanTrueReturnValsMutator` : retourne `true` au lieu du résultat de comparaison | Test proposé : créer deux adhérents, enregistrer un emprunt pour chacun, puis vérifier avec `nombreEmpruntsEnCours("A-001")` que le résultat vaut exactement `1`. Le mutant compte aussi l'emprunt de l'autre adhérent et sera tué. |
+| `CalculateurPenalites`, ligne 29 | `ConditionalsBoundaryMutator` : change `<= 0` en `< 0` | Probablement non tuable par une sortie publique : avec exactement 3 jours de retard facturables, les deux conditions renvoient `0.00`. Le mutant est équivalent pour les données observables. Proposition : test de frontière à 3 jours, conservé comme justification, mais il ne tue pas ce mutant. |
 
 **Test proposé par l'IA, modifié ou rejeté :**
 
