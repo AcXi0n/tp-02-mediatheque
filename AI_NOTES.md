@@ -97,9 +97,9 @@ Les tests étaient verts car ils vérifient uniquement qu'une pénalité à ét�
 
 ## MED-204 - Quality gate de mutation
 
-- Score mesuré :
-- Seuil choisi, et pourquoi :
-- Score de la Pull Request de preuve :
+- Score mesuré : 93 % dans le rapport PIT courant (75 mutations tuées sur 81, avec 6 mutations sans couverture ou équivalentes).
+- Seuil choisi, et pourquoi : 90 %. Ce seuil est inférieur au score actuel de 93 %, ce qui évite un rejet immédiat tout en exigeant une marge. Il interdit une forte baisse de la force des tests, sans exiger artificiellement 100 %, notamment à cause des mutants sans couverture ou équivalents.
+- Score de la Pull Request de preuve : 72 %. Dans une copie temporaire où tous les `assertEquals` de `ServiceReservationTest` ont été supprimés, PIT passe de 93 % à 72 % et échoue sous le seuil choisi de 90 %. Cette preuve vérifie que la CI détecterait bien l'affaiblissement des assertions. La branche ou Pull Request réelle reste à créer et fermer sans merge selon la procédure du projet.
 
 ## MED-205 (bonus) - Revue par Copilot
 
